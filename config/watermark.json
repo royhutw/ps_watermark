@@ -1,0 +1,52 @@
+{
+  "text_template": "{timestamp} {timezone}  {computer_name}\\{user_id}",
+  "timestamp_format": "%Y-%m-%d %H:%M:%S",
+  "timezone": {
+    "source": "system",
+    "name": "",
+    "display": "abbrev"
+  },
+  "defaults": {
+    "computer_name": "UNKNOWN-PC",
+    "user_id": "unknown"
+  },
+  "non_ascii_fallback": "_",
+
+  "layout": "tile",
+  "angle": -30,
+  "font_name": "Helvetica-Bold",
+  "font_size": 14,
+  "strength": 0.15,
+  "dot_gray": 0,
+  "page_size": "auto",
+
+  "center": {
+    "offset_x": 0,
+    "offset_y": 0
+  },
+  "tile": {
+    "spacing_x": 240,
+    "spacing_y": 150,
+    "offset_x": 0,
+    "offset_y": 0
+  },
+
+  "halftone": {
+    "frequency_lpi": 45,
+    "dot_angle": 45,
+    "dot_shape": "round"
+  },
+
+  "injection": {
+    "position": "top",
+    "on_missing_showpage": "warn_and_use_page_trailer"
+  },
+  "on_error": "passthrough",
+
+  "output": {
+    "web_root": "/var/www/html/dryrun",
+    "image_format": "png",
+    "dpi": 150,
+    "zoom_dpi": 600
+  }
+}

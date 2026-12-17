@@ -1,0 +1,44 @@
+# 階段四 metadata 擷取小步驟報告
+
+- 變更的檔案：
+  - `src/metadata.py`
+  - `tests/test_metadata.py`
+  - `src/dev_timing.py`
+  - `src/dryrun.py`
+  - `tests/test_dev_timing.py`
+  - `reports/stage4_report.md`
+- 本次完成事項：
+  - [x] 依使用者指定，將 `JobAcct1` 作為 username 候選。
+  - [x] 將 `JobAcct2` / `JobAcct3` 作為 computer name 候選。
+  - [x] 候選欄位缺值時，username 回退至 `%%For`，再回退設定預設值；computer name 回退至設定預設值。
+  - [x] `JobAcct2` 與 `JobAcct3` 不一致時，不猜測，回報 warning 並使用 computer name 預設值。
+  - [x] 解析器只讀取 PS 前的 PJL header，並處理 UEL 與第一個 PJL 指令同行的情況。
+  - [x] 目前 10 份樣本 parser 測試值均為 username `royhu`、computer name `LABR01`。
+- 開發測試計時紀錄：
+  - [x] Dry-Run 以 append-only JSONL 寫入 `logs/dryrun_timing.jsonl`，每次執行以 `run_id` 區分。
+  - [x] 每份樣本記錄 `job_started` / `job_completed`，用 monotonic clock 計算總耗時。
+  - [x] 分別記錄注入、基準轉圖、浮水印轉圖及 zoom 轉圖耗時、狀態、輸出路徑與錯誤。
+  - [x] 時間戳為含時區的 ISO 8601；耗時採 `perf_counter_ns()`，不受系統時間調整影響。
+- 驗證：
+  - `python3 -m unittest -v tests/test_dev_timing.py tests/test_metadata.py tests/test_phase2.py`：20 項測試通過。
+  - `python3 -m py_compile src/*.py tests/*.py`：通過。
+  - Pylance diagnostics：新增計時模組與測試無診斷。
+  - 真正執行 Dry-Run：10/10 樣本成功，預覽 HTTP 200。
+  - 本次 `run_id`：`20261217_093313`；總執行時間 2660.091 秒；10 個 job 均有開始、完成與分階段耗時紀錄。
+- 本次 job 總耗時（秒）：
+  - `excel_color.ps`: 266.651
+  - `jpeg_color.ps`: 234.781
+  - `pdf_color.ps`: 308.481
+  - `pdf_gray.ps`: 305.275
+  - `png_color.ps`: 236.106
+  - `powerpoint_color.ps`: 307.997
+  - `powerpoint_gray.ps`: 232.117
+  - `powerpoint_mono.ps`: 230.878
+  - `text.ps`: 232.250
+  - `word_color.ps`: 305.540
+- 範圍與風險：
+  - 本次只新增 metadata 擷取模組，尚未接入 `wmfilter` 或 CUPS；目前專案尚無 filter 入口。
+  - 使用者提供的樣本證明這些 PJL 值可被解析，但不同 Windows 使用者/電腦的真實工作尚未交叉驗證，因此仍是候選來源。
+  - 開發計時紀錄是專案內的獨立 JSONL，不是 CUPS `error_log`；正式 filter 上線時仍需依 CUPS 標準輸出日誌。
+  - 未修改 CUPS、系統設定或服務，未使用實體印表機。
+- 已停止，等待驗收。CUPS filter 整合與實際 Windows 工作觀察尚未開始。
